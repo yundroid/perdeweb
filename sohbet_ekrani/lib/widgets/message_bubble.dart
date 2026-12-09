@@ -169,7 +169,7 @@ class _BubblePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path()
+    var path = Path()
       ..addRRect(RRect.fromRectAndCorners(
         Offset.zero & size,
         topLeft: Radius.circular(showTail && !isMe ? 0 : _r),
@@ -193,7 +193,10 @@ class _BubblePainter extends CustomPainter {
           ..lineTo(1, _tail + 2)
           ..close();
       }
-      path.addPath(tail, Offset.zero);
+      // Kuyruk ile balonu tek şekil olarak birleştir. (addPath kullanılınca
+      // soldaki kuyruğun çizim yönü ters olduğundan üst üste gelen ince
+      // şerit boş kalıyor ve balonla kuyruk arasında boşluk görünüyordu.)
+      path = Path.combine(PathOperation.union, path, tail);
     }
 
     canvas.drawPath(path, Paint()..color = color);

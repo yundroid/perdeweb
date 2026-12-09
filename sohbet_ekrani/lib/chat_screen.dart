@@ -5,6 +5,7 @@ import 'widgets/avatar_editor.dart';
 import 'widgets/chat_avatar.dart';
 import 'widgets/message_bubble.dart';
 import 'widgets/message_editor.dart';
+import 'widgets/sticker_icon.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -395,7 +396,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   icon: const Icon(Icons.attach_file, color: grey)),
               IconButton(
                   onPressed: () {},
-                  icon: const Icon(Icons.emoji_emotions_outlined, color: grey)),
+                  icon: const StickerSmileyIcon(color: grey)),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),

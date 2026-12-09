@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'models.dart';
 import 'widgets/avatar_editor.dart';
 import 'widgets/chat_avatar.dart';
-import 'widgets/chat_background.dart';
 import 'widgets/message_bubble.dart';
 import 'widgets/message_editor.dart';
 
@@ -80,8 +79,9 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
+        // Liste ters (reverse) olduğu için en yeni mesaj 0 konumunda.
         _scroll.animateTo(
-          _scroll.position.maxScrollExtent,
+          0,
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOut,
         );
@@ -200,13 +200,12 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _buildAppBar(),
-      body: ChatBackground(
-        child: Column(
-          children: [
-            Expanded(child: _buildMessageList()),
-            _buildInputBar(),
-          ],
-        ),
+      backgroundColor: Colors.white,
+      body: Column(
+        children: [
+          Expanded(child: _buildMessageList()),
+          _buildInputBar(),
+        ],
       ),
     );
   }
@@ -216,8 +215,9 @@ class _ChatScreenState extends State<ChatScreen> {
     return AppBar(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.white,
-      elevation: 1,
-      shadowColor: Colors.black26,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      shape: const Border(bottom: BorderSide(color: Color(0xFFE9EDEF))),
       toolbarHeight: 64,
       titleSpacing: 0,
       leadingWidth: 68,
@@ -281,15 +281,19 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _buildMessageList() {
+    // reverse: true -> mesajlar ekranın altına yaslanır ve aşağıdan yukarı
+    // doğru dizilir; en yeni mesaj en altta, tarih göstergesi en üstte kalır.
+    final n = _messages.length;
     return ListView.builder(
       controller: _scroll,
+      reverse: true,
       padding: const EdgeInsets.only(top: 12, bottom: 12),
-      // 0: tarih göstergesi + şifreleme notu, sonrası mesajlar
-      itemCount: _messages.length + 1,
+      itemCount: n + 1,
       itemBuilder: (context, i) {
-        if (i == 0) return _buildHeader();
-        final m = _messages[i - 1];
-        final prev = i >= 2 ? _messages[i - 2] : null;
+        if (i == n) return _buildHeader();
+        final idx = n - 1 - i; // ters indeks -> kronolojik indeks
+        final m = _messages[idx];
+        final prev = idx > 0 ? _messages[idx - 1] : null;
         return MessageBubble(
           key: ValueKey(m.id),
           message: m,
@@ -312,19 +316,15 @@ class _ChatScreenState extends State<ChatScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Color(0x1F000000),
-                          blurRadius: 1,
-                          offset: Offset(0, 1)),
-                    ],
+                    color: const Color(0xFFEEEEF0),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     formatDate(_headerDate),
-                    style:
-                        const TextStyle(fontSize: 12.5, color: Color(0xFF54656F)),
+                    style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF54656F)),
                   ),
                 ),
               ),
@@ -336,14 +336,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF0C2),
+                    color: const Color(0xFFFFF0D4),
                     borderRadius: BorderRadius.circular(8),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Color(0x14000000),
-                          blurRadius: 1,
-                          offset: Offset(0, 1)),
-                    ],
                   ),
                   child: const Text.rich(
                     TextSpan(children: [
@@ -434,7 +428,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   icon: Icon(
                     _sendAsMe ? Icons.call_made : Icons.call_received,
                     color: _sendAsMe
-                        ? const Color(0xFF00A884)
+                        ? const Color(0xFF2B8EF7)
                         : const Color(0xFF8696A0),
                   ),
                 ),
@@ -442,7 +436,7 @@ class _ChatScreenState extends State<ChatScreen> {
               IconButton(
                 onPressed: hasText ? _send : null,
                 icon: Icon(hasText ? Icons.send : Icons.mic_none,
-                    color: hasText ? const Color(0xFF00A884) : const Color(0xFF111B21)),
+                    color: hasText ? const Color(0xFF2B8EF7) : const Color(0xFF111B21)),
               ),
             ],
           ),

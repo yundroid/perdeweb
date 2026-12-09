@@ -14,7 +14,7 @@ class SohbetApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: const Color(0xFF25D366),
+        colorSchemeSeed: const Color(0xFF2B8EF7),
         scaffoldBackgroundColor: Colors.white,
       ),
       home: const ChatScreen(),

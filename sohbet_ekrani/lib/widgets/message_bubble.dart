@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../models.dart';
 
-const kOutgoingColor = Color(0xFFD9FDD3);
-const kIncomingColor = Colors.white;
-const kReadTickColor = Color(0xFF53BDEB);
-const kMetaColor = Color(0xFF667781);
+// Tema renkleri: mavi giden balon, açık gri gelen balon.
+const kOutgoingColor = Color(0xFF2B8EF7);
+const kIncomingColor = Color(0xFFEDEDED);
+const kOutgoingText = Colors.white;
+const kIncomingText = Color(0xFF111B21);
+const kIncomingMeta = Color(0xFF667781);
+const kOutgoingMeta = Color(0xE6FFFFFF);
 
-class MessageBubble extends StatelessWidget {
+class MessageBubble extends StatefulWidget {
   const MessageBubble({
     super.key,
     required this.message,
@@ -22,10 +25,22 @@ class MessageBubble extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<MessageBubble> createState() => _MessageBubbleState();
+}
+
+class _MessageBubbleState extends State<MessageBubble> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
+    final message = widget.message;
     final isMe = message.isMe;
     final maxWidth = MediaQuery.sizeOf(context).width * 0.65;
-    const textStyle = TextStyle(fontSize: 14.5, color: Color(0xFF111B21));
+    final textStyle = TextStyle(
+      fontSize: 14.5,
+      color: isMe ? kOutgoingText : kIncomingText,
+    );
+    final metaColor = isMe ? kOutgoingMeta : kIncomingMeta;
     // Saat + tik alanının genişliği; metnin son satırı buna yer bırakır.
     final metaWidth = isMe ? 58.0 : 40.0;
 
@@ -33,7 +48,7 @@ class MessageBubble extends StatelessWidget {
       painter: _BubblePainter(
         color: isMe ? kOutgoingColor : kIncomingColor,
         isMe: isMe,
-        showTail: showTail,
+        showTail: widget.showTail,
       ),
       child: Container(
         constraints: BoxConstraints(maxWidth: maxWidth, minWidth: 60),
@@ -58,7 +73,7 @@ class MessageBubble extends StatelessWidget {
                 children: [
                   Text(
                     formatTime(message.time),
-                    style: const TextStyle(fontSize: 11, color: kMetaColor),
+                    style: TextStyle(fontSize: 11, color: metaColor),
                   ),
                   if (isMe) ...[
                     const SizedBox(width: 3),
@@ -72,19 +87,47 @@ class MessageBubble extends StatelessWidget {
       ),
     );
 
+    // Fareyle üzerine gelince balonun yanında beliren tepki (emoji) düğmesi.
+    final reaction = AnimatedOpacity(
+      opacity: _hover ? 1 : 0,
+      duration: const Duration(milliseconds: 120),
+      child: Container(
+        width: 26,
+        height: 26,
+        margin: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+                color: Color(0x29000000), blurRadius: 2, offset: Offset(0, 1)),
+          ],
+        ),
+        child: const Icon(Icons.sentiment_satisfied_alt_outlined,
+            size: 18, color: Color(0xFF54656F)),
+      ),
+    );
+
     return Padding(
       padding: EdgeInsets.only(
-        top: showTail ? 10 : 2,
+        top: widget.showTail ? 10 : 2,
         bottom: 2,
         left: 16,
         right: 16,
       ),
       child: Align(
         alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: bubble,
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: isMe ? [reaction, bubble] : [bubble, reaction],
+            ),
+          ),
         ),
       ),
     );
@@ -100,11 +143,11 @@ class _StatusTicks extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (status) {
       case MessageStatus.sent:
-        return const Icon(Icons.done, size: 15, color: kMetaColor);
+        return const Icon(Icons.done, size: 15, color: Color(0xB3FFFFFF));
       case MessageStatus.delivered:
-        return const Icon(Icons.done_all, size: 15, color: kMetaColor);
+        return const Icon(Icons.done_all, size: 15, color: Color(0xB3FFFFFF));
       case MessageStatus.read:
-        return const Icon(Icons.done_all, size: 15, color: kReadTickColor);
+        return const Icon(Icons.done_all, size: 15, color: Colors.white);
     }
   }
 }
@@ -121,25 +164,19 @@ class _BubblePainter extends CustomPainter {
   final bool isMe;
   final bool showTail;
 
-  static const _r = 7.5;
+  static const _r = 8.0;
   static const _tail = 8.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    final shadow = Paint()
-      ..color = Colors.black.withValues(alpha: 0.13)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.6);
-
-    final path = Path();
-    final rect = RRect.fromRectAndCorners(
-      Offset.zero & size,
-      topLeft: Radius.circular(showTail && !isMe ? 0 : _r),
-      topRight: Radius.circular(showTail && isMe ? 0 : _r),
-      bottomLeft: const Radius.circular(_r),
-      bottomRight: const Radius.circular(_r),
-    );
-    path.addRRect(rect);
+    final path = Path()
+      ..addRRect(RRect.fromRectAndCorners(
+        Offset.zero & size,
+        topLeft: Radius.circular(showTail && !isMe ? 0 : _r),
+        topRight: Radius.circular(showTail && isMe ? 0 : _r),
+        bottomLeft: const Radius.circular(_r),
+        bottomRight: const Radius.circular(_r),
+      ));
 
     if (showTail) {
       final tail = Path();
@@ -159,8 +196,7 @@ class _BubblePainter extends CustomPainter {
       path.addPath(tail, Offset.zero);
     }
 
-    canvas.drawPath(path.shift(const Offset(0, 1)), shadow);
-    canvas.drawPath(path, paint);
+    canvas.drawPath(path, Paint()..color = color);
   }
 
   @override

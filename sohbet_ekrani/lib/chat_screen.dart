@@ -393,7 +393,7 @@ class _ChatScreenState extends State<ChatScreen> {
             children: [
               IconButton(
                   onPressed: () {},
-                  icon: const Icon(Icons.attach_file, color: grey)),
+                  icon: const SvgIcon(AppSvgIcons.attachFile, color: grey)),
               IconButton(
                   onPressed: () {},
                   icon: const SvgIcon(AppSvgIcons.stickerSmiley, color: grey)),
@@ -436,8 +436,9 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               IconButton(
                 onPressed: hasText ? _send : null,
-                icon: Icon(hasText ? Icons.send : Icons.mic_none,
-                    color: hasText ? const Color(0xFF2B8EF7) : const Color(0xFF111B21)),
+                icon: hasText
+                    ? const Icon(Icons.send, color: Color(0xFF2B8EF7))
+                    : const SvgIcon(AppSvgIcons.mic, color: Color(0xFF111B21)),
               ),
             ],
           ),

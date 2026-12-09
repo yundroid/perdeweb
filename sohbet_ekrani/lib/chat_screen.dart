@@ -5,7 +5,7 @@ import 'widgets/avatar_editor.dart';
 import 'widgets/chat_avatar.dart';
 import 'widgets/message_bubble.dart';
 import 'widgets/message_editor.dart';
-import 'widgets/sticker_icon.dart';
+import 'widgets/svg_icons.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -246,17 +246,17 @@ class _ChatScreenState extends State<ChatScreen> {
       actions: [
         IconButton(
             onPressed: () {},
-            icon: const Icon(Icons.videocam_outlined, color: iconColor)),
+            icon: const SvgIcon(AppSvgIcons.videocam, color: iconColor)),
         const SizedBox(width: 8),
         IconButton(
             onPressed: () {},
-            icon: const Icon(Icons.call_outlined, color: iconColor)),
+            icon: const SvgIcon(AppSvgIcons.call, color: iconColor)),
         const SizedBox(width: 8),
         IconButton(
-            onPressed: () {}, icon: const Icon(Icons.search, color: iconColor)),
+            onPressed: () {}, icon: const SvgIcon(AppSvgIcons.search, color: iconColor)),
         const SizedBox(width: 8),
         PopupMenuButton<_MenuAction>(
-          icon: const Icon(Icons.more_vert, color: iconColor),
+          icon: const SvgIcon(AppSvgIcons.moreVert, color: iconColor),
           onSelected: _onMenu,
           itemBuilder: (_) => [
             const PopupMenuItem(
@@ -396,7 +396,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   icon: const Icon(Icons.attach_file, color: grey)),
               IconButton(
                   onPressed: () {},
-                  icon: const StickerSmileyIcon(color: grey)),
+                  icon: const SvgIcon(AppSvgIcons.stickerSmiley, color: grey)),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
